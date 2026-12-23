@@ -1,0 +1,645 @@
+<title>Скилица: Мадридският ръкопис</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+/* Layout: one long scroll of page cards; each card has three tabs (Оригинал / Превод / Бележки). Ink-blue on cool grey, with the manuscript's madder red kept for rubrics and uncertainty. */
+:root {
+  --bg: #eef0f4; --surface: #ffffff; --ink: #1b2133; --muted: #596177; --rule: #d3d8e2;
+  --accent: #2a4777; --rubric: #a3262a; --tint: #f5f7fa;
+  --sure: #2c6a4d; --likely: #85620f; --unsure: #a3262a;
+  --f-body: "Literata", Georgia, "Times New Roman", serif;
+  --f-greek: "Gentium Plus", "Palatino Linotype", "Times New Roman", serif;
+  --f-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --surface: #1a1f2a; --ink: #e5e8f0; --muted: #9ba4b8; --rule: #2c3342;
+    --accent: #93b2e8; --rubric: #e57f81; --tint: #202634;
+    --sure: #7cc7a2; --likely: #e2c06c; --unsure: #ec8789; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1a1f2a; --ink: #e5e8f0; --muted: #9ba4b8; --rule: #2c3342;
+  --accent: #93b2e8; --rubric: #e57f81; --tint: #202634;
+  --sure: #7cc7a2; --likely: #e2c06c; --unsure: #ec8789; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+  padding-block: 0 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+.intro { padding-block: 32px 8px; }
+.eyebrow { font-family: var(--f-ui); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); margin: 0 0 8px; font-weight: 600; }
+h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 12px; font-weight: 600; text-wrap: balance; }
+.lede { max-width: 66ch; color: var(--muted); margin: 0 0 20px; }
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 24px; }
+.how > div { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.how h3 { font-family: var(--f-ui); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin: 0 0 6px; color: var(--accent); }
+.how p { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-family: var(--f-ui); font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg);
+  display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; border-bottom: 1px solid var(--rule);
+  font-family: var(--f-ui); font-size: 13px; scrollbar-width: thin;
+}
+.nav a { color: var(--ink); text-decoration: none; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); font-variant-numeric: tabular-nums; flex: none; }
+.nav a:hover, .nav a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.page { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; margin-block: 28px; scroll-margin-top: 64px; overflow: hidden; }
+.ph { display: flex; gap: 16px; align-items: baseline; padding: 20px 20px 12px; flex-wrap: wrap; }
+.num { font-family: var(--f-ui); font-size: 40px; font-weight: 500; color: var(--rubric); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.01em; }
+.phm { min-width: 0; flex: 1 1 260px; }
+h2 { font-size: 21px; line-height: 1.3; margin: 0; font-weight: 600; text-wrap: balance; }
+.meta { font-family: var(--f-ui); font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); padding-inline: 12px; font-family: var(--f-ui); }
+.tabs button {
+  background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 500 14px/1 var(--f-ui);
+  padding: 12px 14px; cursor: pointer; margin-bottom: -1px;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--rubric); }
+.tabs button:hover { color: var(--ink); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+.panel { padding: 20px; }
+.orig { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+.scan { margin: 0; position: sticky; top: 84px; }
+.scan img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--tint); }
+.cover { color: var(--muted); font-size: 14.5px; margin: 0 0 14px; }
+h3 { font-family: var(--f-ui); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.frags { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.frag { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+.frag:last-child { border-bottom: 0; }
+.badge { font-family: var(--f-ui); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 3px; padding: 2px 6px; white-space: nowrap; margin-top: 4px; }
+.badge.sure { color: var(--sure); } .badge.likely { color: var(--likely); } .badge.unsure { color: var(--unsure); }
+.gr { font-family: var(--f-greek); font-size: 19px; line-height: 1.55; margin: 0; overflow-wrap: anywhere; }
+.bg { margin: 0; overflow-wrap: anywhere; }
+.grmini { grid-column: 2; font-family: var(--f-greek); font-size: 15px; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.fn { grid-column: 2; font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+.notes { max-width: 70ch; }
+.notes h4 { font-family: var(--f-ui); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 18px 0 4px; }
+.notes h4:first-child { margin-top: 0; }
+.notes p { margin: 0; }
+.essay { max-width: 72ch; padding-block: 8px 20px; }
+.eh { font-size: 24px; font-weight: 600; margin: 24px 0 10px; text-wrap: balance; }
+.essay p { margin: 0 0 12px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.essay { hyphenate-limit-chars: 7 3 3; }
+.chron dd { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.chron dt { font-family: var(--f-ui); font-weight: 600; font-size: 15px; margin-top: 10px; }
+.chron dd { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.apa { padding-left: 1.4em; font-size: 14.5px; line-height: 1.5; }
+.apa li { margin-bottom: 6px; overflow-wrap: anywhere; }
+.about { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--rubric); border-radius: 6px; padding: 16px 20px 8px; margin-block: 0 24px; }
+.about .eh { margin-top: 0; }
+.reslist { padding-left: 1.3em; margin: 0 0 14px; text-align: left; hyphens: manual; }
+.reslist li { margin-bottom: 6px; }
+.warn { display:block; color: var(--rubric); font-weight:600; margin-bottom:6px; }
+.about .credit { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); font-style: italic; text-align: left; }
+.srcnote { font-size: 14px; color: var(--muted); }
+.page.empty .emptyp { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.scan.small { width: 140px; flex: none; position: static; }
+.viewer { margin-top: 8px; }
+.vbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+.vbtn { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 10px 16px 10px 12px; cursor: pointer; transition: border-color .15s, color .15s, transform .1s; }
+#vnext { padding: 10px 12px 10px 16px; }
+.vbtn:hover { border-color: var(--rubric); color: var(--rubric); }
+.vbtn:active { transform: scale(.97); }
+.vbtn:disabled { opacity: .4; cursor: default; }
+.vbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vpos { display: flex; align-items: center; gap: 8px; font-family: var(--f-ui); font-size: 14px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.vnum { width: 4.5em; font: 500 16px/1 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.vnum:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.vsel { max-width: 46vw; font: 400 13px/1.2 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 8px; }
+.vprog { height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.vfill { height: 100%; width: 0; background: var(--rubric); transition: width .25s; }
+.vhint { font-family: var(--f-ui); font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+#vmain .page { display: none; margin-block: 16px; }
+#vmain .page.current { display: block; animation: vin .25s ease-out; }
+@keyframes vin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #vmain .page.current { animation: none; } }
+@media (max-width: 600px) { .vbtn span { display: none; } .vbtn, #vnext { padding: 10px; } .vlab { display: none; } }
+footer { font-family: var(--f-ui); font-size: 13px; color: var(--muted); max-width: 70ch; padding-block: 12px; }
+@media (max-width: 760px) {
+  .orig { grid-template-columns: minmax(0, 1fr); }
+  .scan { position: static; }
+  .num { font-size: 32px; }
+  .panel { padding: 16px; }
+  .ph { padding: 16px 16px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+.modebar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; font-family: var(--f-ui); }
+.mbtn { font: 500 14px/1.2 var(--f-ui); color: var(--muted); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.mbtn[aria-pressed="true"] { color: var(--ink); border-color: var(--rubric); box-shadow: inset 0 -2px 0 var(--rubric); }
+.mbtn:hover { color: var(--ink); }
+.mbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flow { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 20px 20px 12px; margin-top: 8px; }
+.flow .fh { font-size: 21px; line-height: 1.3; margin: 0 0 6px; font-weight: 600; }
+.flowkey { font-family: var(--f-ui); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 18px; padding: 10px 12px; background: var(--tint); border-radius: 6px; }
+.flowtext { max-width: 68ch; }
+.flowtext p { font-size: 17px; line-height: 1.75; margin: 0 0 14px; overflow-wrap: anywhere; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+.flowtext p.cap { font-family: var(--f-ui); font-size: 14.5px; line-height: 1.55; text-align: left; hyphens: manual; -webkit-hyphens: manual; color: var(--ink); background: var(--tint); border-left: 3px solid var(--rubric); border-radius: 0 4px 4px 0; padding: 8px 12px 9px; margin: 4px 0 16px; clear: right; }
+.flowtext p.cap.marg { border-left-color: var(--muted); }
+.cap.marg .capl, .capk.mk { color: var(--muted); border-left-color: var(--muted); }
+.capl { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--rubric); margin-bottom: 2px; }
+.capk { font-family: var(--f-ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--rubric); border-left: 3px solid var(--rubric); padding-left: 6px; }
+.fbh { font-family: var(--f-ui); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 26px 0 10px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.flowblock:first-of-type .fbh { border-top: 0; margin-top: 8px; padding-top: 0; }
+.fchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; font-family: var(--f-ui); font-size: 13px; }
+.fchip { color: var(--ink); text-decoration: none; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--tint); }
+.fchip:hover, .fchip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.flowtext p.rub { text-align: left; hyphens: manual; -webkit-hyphens: manual; font-family: var(--f-ui); font-weight: 600; font-size: 15px; color: var(--rubric); margin: 18px 0 8px; clear: right; }
+.ftitle { text-align: center; max-width: 640px; margin: 8px auto 26px; padding: 26px 20px 22px; border: 1px solid var(--rule); border-top: 4px solid var(--rubric); border-radius: 6px; background: var(--tint); }
+.fteye { font-family: var(--f-ui); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rubric); margin: 0 0 10px; font-weight: 600; }
+.fth { font-family: var(--f-body); font-size: clamp(30px, 6vw, 44px); line-height: 1.12; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 8px; font-weight: 600; }
+.ftauth { font-size: 17px; margin: 0 0 4px; }
+.ftsub { font-family: var(--f-ui); font-size: 14px; color: var(--muted); margin: 0 0 16px; letter-spacing: .02em; }
+.ftitle .ftimg { float: none; display: block; width: 120px; margin: 0 auto 16px; cursor: zoom-in; }
+.ftmeta { font-size: 14.5px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
+.ftstat { font-family: var(--f-ui); font-size: 13px; color: var(--ink); margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); }
+.refsec { margin-top: 34px; }
+.tbl { overflow-x: auto; margin: 0 0 18px; }
+.tbl table { border-collapse: collapse; width: 100%; font-family: var(--f-ui); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tbl caption { text-align: left; font-weight: 600; color: var(--muted); padding: 0 0 6px; }
+.tbl th, .tbl td { border-bottom: 1px solid var(--rule); padding: 6px 10px; text-align: right; white-space: nowrap; }
+.tbl thead th { color: var(--accent); font-weight: 600; font-size: 12px; text-align: right; vertical-align: bottom; white-space: normal; }
+.tbl th[scope="row"], .tbl thead th:first-child { text-align: left; font-weight: 500; }
+.tbl .tot th, .tbl .tot td { font-weight: 700; border-top: 2px solid var(--rule); }
+.tbl a { color: var(--accent); text-decoration: none; }
+.rf { font-family: var(--f-ui); font-size: 12px; font-weight: 600; margin-right: 6px; }
+.rf a { color: var(--accent); text-decoration: none; }
+.flowdec li { margin-bottom: 4px; }
+#notepop { position: absolute; z-index: 40; width: max-content; max-width: min(380px, calc(100vw - 16px)); background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 6px; box-shadow: 0 8px 28px rgba(0, 0, 0, .22); padding: 10px 13px 9px; font: 14px/1.5 var(--f-body); }
+#notepop[hidden] { display: none; }
+#notepop .pophd { margin-bottom: 4px; }
+#notepop .popbd { font-size: 14px; }
+#notepop .popft { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--rule); font-family: var(--f-ui); font-size: 12.5px; }
+#notepop .popgo { color: var(--accent); text-decoration: none; }
+#notepop .popgo:hover, #notepop .popgo:focus-visible { color: var(--rubric); text-decoration: underline; outline: none; }
+.anm[aria-expanded="true"] { background: var(--rubric); }
+.ann { background: color-mix(in srgb, var(--accent) 17%, transparent); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 1px; }
+#flow.noann .ann { background: none; }
+#flow.noann .anm { display: none; }
+.anm { font-family: var(--f-ui); font-size: 10.5px; font-weight: 600; font-style: normal; vertical-align: super; line-height: 0; margin: 0 1px 0 2px; padding: 2px 5px; border-radius: 9px; background: var(--accent); color: var(--surface); text-decoration: none; }
+.anm:hover, .anm:focus-visible { background: var(--rubric); outline: none; }
+.nn { display: inline-block; min-width: 1.7em; text-align: center; font-family: var(--f-ui); font-size: 11px; font-weight: 600; font-style: normal; color: var(--surface); background: var(--accent); border-radius: 9px; padding: 0 6px; margin-right: 6px; }
+.nt { font-family: var(--f-ui); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: 6px; }
+.toa { font-family: var(--f-ui); font-size: 12px; color: var(--accent); text-decoration: none; white-space: nowrap; margin-left: 4px; }
+.toa:hover, .toa:focus-visible { color: var(--rubric); outline: none; text-decoration: underline; }
+.flash { animation: flashbg 2.6s ease-out; }
+@keyframes flashbg { 0%, 55% { background-color: color-mix(in srgb, var(--rubric) 38%, transparent); } 100% { background-color: transparent; } }
+.annrow { margin: 0; position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: calc(100vw - 32px); }
+#flow.nolk .lk { border-bottom-color: transparent; }
+.ttsr { font: 500 13px/1.2 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.ttsmsg { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 96px); z-index: 16; max-width: min(360px, calc(100vw - 32px)); font: 14px/1.45 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rubric); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.22); }
+#flow .tts-now { background: color-mix(in srgb, var(--accent) 11%, transparent); box-shadow: -8px 0 0 color-mix(in srgb, var(--accent) 11%, transparent), 8px 0 0 color-mix(in srgb, var(--accent) 11%, transparent); border-radius: 3px; }
+.annrow [hidden] { display: none; }
+@media (max-width: 760px) { .annrow { gap: 6px; } .annt, .ttsr { font-size: 12px; padding: 6px 11px; } .ttsmsg { bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 120px); } }
+.annt { font-size: 13px; padding: 9px 16px; background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.flow { padding-bottom: 72px; }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; background-color: color-mix(in srgb, var(--rubric) 30%, transparent); } }
+.ins { color: var(--accent); font-style: italic; }
+.lk { border-bottom: 1.5px dotted var(--likely); }
+.un { border-bottom: 1.5px dotted var(--unsure); background: color-mix(in srgb, var(--unsure) 8%, transparent); }
+.tolf { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; white-space: nowrap; }
+.tolf:hover, .tolf:focus-visible { color: var(--rubric); outline: none; }
+.pm.flash img { outline: 3px solid var(--rubric); outline-offset: 2px; }
+.pm { float: right; clear: right; width: 92px; margin: 2px 0 10px 16px; padding: 0; border: 0; background: none; cursor: zoom-in; font: 500 12px/1.3 var(--f-ui); color: var(--muted); text-align: center; }
+.pm img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 3px; background: var(--tint); margin-bottom: 3px; }
+.pm:hover { color: var(--rubric); }
+.pm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.flowdec { max-width: 68ch; margin: 8px 0 16px; font-size: 14.5px; color: var(--muted); }
+.flowdec summary { cursor: pointer; font-family: var(--f-ui); font-size: 13px; }
+.flowdec ul { padding-left: 1.2em; margin: 8px 0 0; }
+dialog.lb { border: 1px solid var(--rule); border-radius: 8px; padding: 12px; background: var(--surface); color: var(--ink); max-width: min(94vw, 760px); max-height: 94vh; overflow: auto; }
+dialog.lb::backdrop { background: rgba(10, 12, 18, .72); }
+.lb img { display: block; max-width: 100%; max-height: 78vh; margin: 0 auto 10px; border-radius: 3px; }
+.lb .lbbar { display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap; font-family: var(--f-ui); font-size: 14px; }
+.lb button { font: 500 14px/1 var(--f-ui); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.lb button:hover { border-color: var(--rubric); color: var(--rubric); }
+@media (max-width: 760px) { .flow { padding: 16px 16px 8px; } .pm { width: 72px; margin-left: 12px; } .flowtext p { font-size: 16.5px; } }
+
+.scan img, .lb img, .ftitle .ftimg { cursor: zoom-in; }
+#zv { position: fixed; inset: 0; z-index: 100; background: rgba(10,12,18,.94); display: flex; flex-direction: column; }
+#zv[hidden] { display: none; }
+#zv .zbar { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 10px; font: 500 14px/1 var(--f-ui); color: #fff; }
+#zv .zbar button { font: 500 15px/1 var(--f-ui); color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 10px 16px; cursor: pointer; min-width: 44px; }
+#zv .zbar button:hover { background: rgba(255,255,255,.25); }
+#zv .zbox { flex: 1; overflow: auto; text-align: center; -webkit-overflow-scrolling: touch; }
+#zv .zbox img { width: 100%; max-width: none; height: auto; display: block; margin: 0 auto; cursor: zoom-in; }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Biblioteca Nacional de España · Vitr/26/2 · XII в.</p>
+    <h1>Мадридският ръкопис на Йоан Скилица през погледа на Claude (Anthropic)</h1>
+    <p class="lede">Снимки, препис и български превод, страница по страница. Страници 27–492 (текстът на ръкописа свършва на стр. 478; след нея има празни листове). Всяка страница има три раздела: оригинал, превод и бележки.</p>
+    <div class="how">
+      <div><h3>Оригинал</h3><p>Снимката на страницата и препис на гръцкия текст, абзац по абзац. Нечетливите думи са […]; за всеки абзац е отбелязана степен на сигурност.</p></div>
+      <div><h3>Превод</h3><p>Превод на всеки прочетен абзац. Пропуските са […]. Преводът е работен и не е сверен с критичното издание.</p></div>
+      <div><h3>Бележки</h3><p>Какво се вижда на страницата и къде се колебая. Историческата справка е от общи познания, не от страницата.</p></div>
+    </div>
+    <p class="legend"><span>Степен на сигурност на откъсите:</span>
+      <span><span class="badge sure">сигурно</span></span>
+      <span><span class="badge likely">вероятно</span></span>
+      <span><span class="badge unsure">несигурно</span></span></p>
+  </header>
+{{INTRO}}
+  <h2 class="eh" id="stranitsi">Превод</h2>
+  <div class="modebar" role="group" aria-label="Начин на четене">
+    <button class="mbtn" id="mpages" type="button" aria-pressed="true">Страница по страница</button>
+    <button class="mbtn" id="mflow" type="button" aria-pressed="false">Свързан текст</button>
+  </div>
+{{FLOW}}
+  <div class="viewer" id="viewer">
+    <div class="vbar">
+      <button class="vbtn" id="vprev" type="button" aria-label="Предишна страница"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Назад</span></button>
+      <div class="vpos">
+        <label for="vnum" class="vlab">Страница</label>
+        <input id="vnum" class="vnum" type="number" min="27" max="492" inputmode="numeric" aria-label="Номер на страница">
+        <span class="vof">от 492</span>
+        <select id="vsel" class="vsel" aria-label="Избор на страница по заглавие"></select>
+      </div>
+      <button class="vbtn" id="vnext" type="button"><span>Напред</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="vprog" aria-hidden="true"><div class="vfill" id="vfill"></div></div>
+    <main id="vmain">
+{{PAGES}}
+    </main>
+    <p class="vhint">Стрелките ← → на клавиатурата също превъртат. Преведени са всички страници с текст (27–478); стр. 479–492 са празни листове след края на ръкописа.</p>
+  </div>
+  <footer>Снимки: Biblioteca Nacional de España, Vitr/26/2, обществено достояние (CC BY 4.0 или еквивалент). Преписът и преводът са машинни и трябва да се сверят с критичното издание на Й. Турн (1973), преди да се цитират.</footer>
+</div>
+
+<div id="zv" hidden role="dialog" aria-label="Увеличена снимка"><div class="zbar"><button type="button" id="zout" aria-label="Намали">−</button><span id="zpct">100%</span><button type="button" id="zin" aria-label="Увеличи">+</button><button type="button" id="zfit">По размер</button><button type="button" id="zx">Затвори</button></div><div class="zbox" id="zbox"><img id="zimg" alt=""></div></div>
+<script>
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll('#vmain .page'));
+  var byNum = {}; pages.forEach(function (p) { byNum[parseInt(p.id.slice(1), 10)] = p; });
+  var nums = pages.map(function (p) { return parseInt(p.id.slice(1), 10); });
+  var total = 492, cur = nums[0];
+  var prev = document.getElementById('vprev'), next = document.getElementById('vnext');
+  var num = document.getElementById('vnum'), sel = document.getElementById('vsel'), fill = document.getElementById('vfill');
+  pages.forEach(function (p) {
+    var n = parseInt(p.id.slice(1), 10), o = document.createElement('option');
+    o.value = n; o.textContent = String(n).padStart(3, '0') + ' · ' + p.querySelector('h2').textContent;
+    sel.appendChild(o);
+  });
+  function show(n, push) {
+    if (!byNum[n]) return;
+    pages.forEach(function (p) { p.classList.remove('current'); });
+    byNum[n].classList.add('current'); cur = n;
+    num.value = n; sel.value = n; fill.style.width = (n / total * 100) + '%';
+    var i = nums.indexOf(n); prev.disabled = i === 0; next.disabled = i === nums.length - 1;
+    if (push) { try { history.replaceState(null, '', '#p' + String(n).padStart(3, '0')); } catch (e) {} }
+    try { localStorage.setItem('skyl_page', n); } catch (e) {}
+  }
+  function step(d) { var i = nums.indexOf(cur) + d; if (nums[i] != null) { show(nums[i], true); document.getElementById('viewer').scrollIntoView({ block: 'start' }); } }
+  prev.addEventListener('click', function () { step(-1); });
+  next.addEventListener('click', function () { step(1); });
+  sel.addEventListener('change', function () { show(parseInt(sel.value, 10), true); });
+  num.addEventListener('change', function () {
+    var n = parseInt(num.value, 10);
+    if (byNum[n]) show(n, true);
+    else { num.value = cur; num.setCustomValidity('Тази страница още не е преведена'); num.reportValidity(); setTimeout(function(){ num.setCustomValidity(''); }, 1500); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT' || ev.target.tagName === 'TEXTAREA' || document.getElementById('viewer').hidden) return;
+    if (ev.key === 'ArrowLeft') step(-1); else if (ev.key === 'ArrowRight') step(1);
+  });
+  var start = nums[0], h = location.hash.match(/^#p(\d{3})$/);
+  if (h && byNum[parseInt(h[1], 10)]) start = parseInt(h[1], 10);
+  else { try { var s = parseInt(localStorage.getItem('skyl_page'), 10); if (byNum[s]) start = s; } catch (e) {} }
+  show(start, false);
+  window.addEventListener('hashchange', function () { var m = location.hash.match(/^#p(\d{3})$/); if (m && byNum[parseInt(m[1], 10)]) show(parseInt(m[1], 10), false); });
+
+  document.querySelectorAll('.page').forEach(function (page) {
+    var tabs = page.querySelectorAll('[role="tab"]');
+    function show(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        page.querySelector('#' + t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('keydown', function (ev) {
+        var j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : -1;
+        if (j >= 0) { j = (j + tabs.length) % tabs.length; show(tabs[j]); tabs[j].focus(); ev.preventDefault(); }
+      });
+    });
+  });
+
+  /* Свързан текст: превключване, увеличение на скенове */
+  (function () {
+    var viewer = document.getElementById('viewer'), flow = document.getElementById('flow');
+    var bp = document.getElementById('mpages'), bf = document.getElementById('mflow');
+    function mode(m, keepHash) {
+      var f = m === 'flow';
+      viewer.hidden = f; flow.hidden = !f;
+      bp.setAttribute('aria-pressed', f ? 'false' : 'true'); bf.setAttribute('aria-pressed', f ? 'true' : 'false');
+      if (f && !keepHash) { try { history.replaceState(null, '', '#flow'); } catch (e) {} }
+      try { localStorage.setItem('skyl_mode', m); } catch (e) {}
+    }
+    bp.addEventListener('click', function () { mode('pages'); });
+    bf.addEventListener('click', function () { mode('flow'); });
+    var hm = location.hash;
+    if (hm === '#flow') mode('flow', true);
+    else if (/^#(fb|fl|spravka|a-|n-)/.test(hm)) mode('flow', true);
+    else if (/^#p\d{3}$/.test(hm)) mode('pages', true);
+    else { try { if (localStorage.getItem('skyl_mode') === 'flow') mode('flow', true); } catch (e) {} }
+    document.querySelectorAll('a.tolf').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var m = document.getElementById('fl' + a.getAttribute('data-n'));
+        mode('flow');
+        if (m) {
+          m.scrollIntoView({ block: 'center' });
+          m.classList.add('flash'); setTimeout(function () { m.classList.remove('flash'); }, 1800);
+        }
+      });
+    });
+    /* връзки бележка <-> място */
+    (function () {
+      var fl = document.getElementById('flow');
+      function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 2700); }
+      function go(el) {
+        try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); }
+      }
+      /* изскачащ прозорец с текста на бележката */
+      var pop = document.createElement('div');
+      pop.id = 'notepop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Бележка');
+      document.body.appendChild(pop);
+      var popFor = null, pinned = false, hideT = null, showT = null;
+      function fill(a) {
+        var li = document.getElementById(a.getAttribute('data-note')); if (!li) return false;
+        var c = li.cloneNode(true);
+        c.querySelectorAll('.toa, .rf').forEach(function (x) { x.remove(); });
+        var nn = c.querySelector('.nn'), nt = c.querySelector('.nt');
+        var head = '<div class="pophd"><span class="nn">' + (nn ? nn.textContent : '') + '</span>' + (nt ? '<span class="nt">' + nt.textContent + '</span>' : '') + '</div>';
+        if (nn) nn.remove(); if (nt) nt.remove();
+        pop.innerHTML = head + '<div class="popbd">' + c.innerHTML.trim() + '</div><div class="popft"><a class="popgo" href="#' + li.id + '" data-note="' + li.id + '">Към бележката в списъка ↓</a></div>';
+        pop.setAttribute('aria-label', 'Бележка ' + (nn ? nn.textContent : ''));
+        return true;
+      }
+      function place(a) {
+        var r = a.getBoundingClientRect(), sx = window.pageXOffset || 0, sy = window.pageYOffset || 0;
+        pop.style.left = '0px'; pop.style.top = '0px';
+        var w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+        var left = Math.min(Math.max(8, r.left - 14), Math.max(8, vw - w - 8));
+        var below = r.bottom + h + 12 <= window.innerHeight || r.top < h + 12;
+        pop.style.left = (left + sx) + 'px';
+        pop.style.top = ((below ? r.bottom + 8 : r.top - h - 8) + sy) + 'px';
+      }
+      function showPop(a, pin) {
+        if (!fill(a)) return;
+        if (popFor && popFor !== a) popFor.setAttribute('aria-expanded', 'false');
+        pop.hidden = false; popFor = a; pinned = !!pin; a.setAttribute('aria-expanded', 'true'); place(a);
+      }
+      function hidePop() {
+        pop.hidden = true; pinned = false;
+        if (popFor) { popFor.setAttribute('aria-expanded', 'false'); popFor = null; }
+      }
+      var canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      document.addEventListener('mouseover', function (ev) {
+        var a = ev.target.closest ? ev.target.closest('a.anm') : null;
+        if (!a || !canHover) return;
+        clearTimeout(hideT); clearTimeout(showT);
+        showT = setTimeout(function () { if (!pinned) showPop(a, false); }, 140);
+      });
+      document.addEventListener('mouseout', function (ev) {
+        var a = ev.target.closest ? ev.target.closest('a.anm') : null;
+        if (!a) return;
+        clearTimeout(showT); clearTimeout(hideT);
+        hideT = setTimeout(function () { if (!pinned) hidePop(); }, 320);
+      });
+      pop.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+      pop.addEventListener('mouseleave', function () { clearTimeout(hideT); if (!pinned) hideT = setTimeout(hidePop, 320); });
+      document.addEventListener('focusin', function (ev) {
+        var a = ev.target.closest ? ev.target.closest('a.anm') : null;
+        if (a) showPop(a, false);
+      });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !pop.hidden) { var f = popFor; hidePop(); if (f && f.focus) f.focus(); } });
+      window.addEventListener('resize', function () { if (!pop.hidden && popFor) place(popFor); });
+      function handle(ev) {
+        var el = ev.target; if (el && el.nodeType !== 1) el = el.parentElement;
+        var a = el && el.closest ? el.closest('a.anm, a.toa, a.popgo') : null;
+        if (!a) { if (!pop.hidden && pinned && !(el && el.closest && el.closest('#notepop'))) hidePop(); return; }
+        ev.preventDefault(); ev.stopPropagation();
+        if (a.classList.contains('anm')) {
+          if (popFor === a && !pop.hidden && pinned) hidePop(); else showPop(a, true);
+        } else if (a.classList.contains('popgo')) {
+          hidePop();
+          var li = document.getElementById(a.getAttribute('data-note')); if (!li) return;
+          var d = li.closest('details'); if (d) d.open = true;
+          go(li); flash(li);
+        } else {
+          var id = (a.getAttribute('href') || '').replace(/^#/, ''), sup = document.getElementById(id); if (!sup) return;
+          if (fl.classList.contains('noann')) { fl.classList.remove('noann'); var tg0 = document.getElementById('annt'); tg0.setAttribute('aria-pressed', 'true'); tg0.textContent = 'Бележките в текста: показани'; }
+          go(sup);
+          document.querySelectorAll('.ann[data-ann~="' + id + '"]').forEach(flash);
+          setTimeout(function () { go(sup); }, 120);
+        }
+      }
+      document.addEventListener('click', handle, true);
+      var tg = document.getElementById('annt');
+      function setAnn(on) {
+        fl.classList.toggle('noann', !on); tg.setAttribute('aria-pressed', on ? 'true' : 'false');
+        tg.textContent = on ? 'Бележките в текста: показани' : 'Бележките в текста: скрити';
+        try { localStorage.setItem('skyl_ann', on ? '1' : '0'); } catch (e) {}
+      }
+      tg.addEventListener('click', function () { setAnn(fl.classList.contains('noann')); });
+      try { if (localStorage.getItem('skyl_ann') === '0') setAnn(false); } catch (e) {}
+      var lt = document.getElementById('lkt');
+      function setLk(on) {
+        fl.classList.toggle('nolk', !on); lt.setAttribute('aria-pressed', on ? 'true' : 'false');
+        lt.textContent = on ? 'Вероятен превод: подчертано' : 'Вероятен превод: скрито';
+        try { localStorage.setItem('skyl_lk', on ? '1' : '0'); } catch (e) {}
+      }
+      lt.addEventListener('click', function () { setLk(fl.classList.contains('nolk')); });
+      try { if (localStorage.getItem('skyl_lk') === '0') setLk(false); } catch (e) {}
+    })();
+    var lb = document.getElementById('lb'), lbi = document.getElementById('lbimg'), lbc = document.getElementById('lbcap'), lbg = document.getElementById('lbgo'), cur = null;
+    document.querySelectorAll('.pm').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cur = b.getAttribute('data-n');
+        lbi.src = 'img/p' + cur + '.jpg'; lbi.alt = 'Снимка на страница ' + parseInt(cur, 10) + ' от ръкописа';
+        lbc.textContent = 'Страница ' + parseInt(cur, 10);
+        if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+      });
+    });
+    document.getElementById('lbx').addEventListener('click', function () { lb.close ? lb.close() : lb.removeAttribute('open'); });
+    lb.addEventListener('click', function (ev) { if (ev.target === lb && lb.close) lb.close(); });
+    lbg.addEventListener('click', function () {
+      if (lb.close) lb.close(); mode('pages', true); location.hash = '#p' + cur;
+      document.getElementById('viewer').scrollIntoView({ block: 'start' });
+    });
+  })();
+})();
+  (function () {
+    var zv = document.getElementById('zv'), zi = document.getElementById('zimg'), zb = document.getElementById('zbox'), zp = document.getElementById('zpct'), z = 1, prevFocus = null;
+    function set(v, cx, cy) {
+      v = Math.max(1, Math.min(6, v));
+      var ox = zb.scrollLeft + (cx == null ? zb.clientWidth / 2 : cx), oy = zb.scrollTop + (cy == null ? zb.clientHeight / 2 : cy), r = v / z;
+      z = v; zi.style.width = (z * 100) + '%'; zp.textContent = Math.round(z * 100) + '%';
+      zb.scrollLeft = ox * r - (cx == null ? zb.clientWidth / 2 : cx); zb.scrollTop = oy * r - (cy == null ? zb.clientHeight / 2 : cy);
+    }
+    function open(src, alt) { prevFocus = document.activeElement; zi.src = src; zi.alt = alt || ''; zv.hidden = false; z = 1; zi.style.width = '100%'; zp.textContent = '100%'; zb.scrollTop = 0; zb.scrollLeft = 0; document.getElementById('zx').focus(); }
+    function close() { zv.hidden = true; zi.removeAttribute('src'); if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} } }
+    document.addEventListener('click', function (ev) {
+      var im = ev.target; if (!im || im.tagName !== 'IMG' || im.id === 'zimg') return;
+      if (!(im.closest('.scan') || im.closest('.lb') || im.classList.contains('ftimg'))) return;
+      var lbd = im.closest('dialog.lb'); if (lbd && lbd.close) lbd.close();
+      ev.preventDefault(); open(im.currentSrc || im.src, im.alt);
+    });
+    document.getElementById('zin').addEventListener('click', function () { set(z * 1.5); });
+    document.getElementById('zout').addEventListener('click', function () { set(z / 1.5); });
+    document.getElementById('zfit').addEventListener('click', function () { set(1); zb.scrollTop = 0; zb.scrollLeft = 0; });
+    document.getElementById('zx').addEventListener('click', close);
+    zi.addEventListener('dblclick', function (ev) { var r = zb.getBoundingClientRect(); set(z > 1.01 ? 1 : 2.5, ev.clientX - r.left, ev.clientY - r.top); });
+    zb.addEventListener('wheel', function (ev) { if (!ev.ctrlKey) return; ev.preventDefault(); var r = zb.getBoundingClientRect(); set(z * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+    document.addEventListener('keydown', function (ev) { if (zv.hidden) return; if (ev.key === 'Escape') close(); else if (ev.key === '+' || ev.key === '=') set(z * 1.5); else if (ev.key === '-') set(z / 1.5); });
+  })();
+  (function () {
+    var fl = document.getElementById('flow'), bt = document.getElementById('ttst'), bs = document.getElementById('ttss'), sp = document.getElementById('ttsr'), msg = document.getElementById('ttsmsg');
+    if (!bt) return;
+    var AC = window.AudioContext || window.webkitAudioContext, hasSS = ('speechSynthesis' in window) && typeof SpeechSynthesisUtterance !== 'undefined';
+    if (!hasSS && !AC) { bt.hidden = true; return; }
+    var ROBOT = { name: 'робот глас (eSpeak)', robot: true };
+    var ss = hasSS ? window.speechSynthesis : null, paras = [], state = 'idle', gen = 0, pi = 0, chunks = [], ci = 0, voice = null, msgT = null, nv = 0, started = false, cands = [ROBOT], vi = 0, actx = null, src = null, eng = null, engP = null;
+    function say(t) { msg.textContent = t; msg.hidden = false; clearTimeout(msgT); msgT = setTimeout(function () { msg.hidden = true; }, 9000); }
+    function pickVoice() {
+      var vs = (ss && ss.getVoices && ss.getVoices()) || [], bg = vs.filter(function (v) { return /^bg([-_]|$)/i.test(v.lang); });
+      nv = vs.length;
+      function order(a) { return a.filter(function (v) { return v.localService; }).concat(a.filter(function (v) { return !v.localService; })); }
+      cands = order(bg).concat([ROBOT]); vi = 0; voice = cands[0];
+    }
+    pickVoice(); if (ss && ss.addEventListener) ss.addEventListener('voiceschanged', function () { if (state === 'idle') pickVoice(); });
+    try { var r0 = localStorage.getItem('skyl_rate'); if (r0) sp.value = r0; } catch (e) {}
+    function ptext(p) {
+      var c = p.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('.anm,.pm'), function (e) { e.parentNode.removeChild(e); });
+      Array.prototype.forEach.call(c.querySelectorAll('.capl'), function (e) { e.textContent = e.textContent + '. '; });
+      return c.textContent.replace(/[Χχ]/g, 'хи').replace(/[\u0370-\u03FF\u1F00-\u1FFF]/g, '').replace(/\[…\]|\[\.\.\.\]/g, ', пропуск, ').replace(/[\[\]†]/g, '').replace(/…/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function split(t) {
+      var parts = t.match(/[^.!?;]+[.!?;]+["»“”]*|[^.!?;]+$/g) || [t], out = [], cur = '';
+      parts.forEach(function (s) {
+        s = s.trim(); if (!s) return;
+        if (cur && (cur + ' ' + s).length > 220) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s;
+      });
+      if (cur) out.push(cur);
+      var fin = [];
+      out.forEach(function (s) {
+        while (s.length > 260) { var k = s.lastIndexOf(',', 240); if (k < 80) k = s.lastIndexOf(' ', 240); if (k < 1) k = 240; fin.push(s.slice(0, k + 1).trim()); s = s.slice(k + 1).trim(); }
+        if (s) fin.push(s);
+      });
+      return fin;
+    }
+    function clearMark() { Array.prototype.forEach.call(fl.querySelectorAll('.tts-now'), function (e) { e.classList.remove('tts-now'); }); }
+    function ui() {
+      bt.textContent = state === 'playing' ? 'Пауза' : state === 'paused' ? 'Продължи четенето' : 'Чети на глас';
+      bt.setAttribute('aria-pressed', state === 'idle' ? 'false' : 'true');
+      bs.hidden = sp.hidden = state === 'idle';
+    }
+    function killSrc() { if (src) { try { src.onended = null; src.stop(); } catch (e) {} src = null; } }
+    function cancelAll() { if (ss) { try { ss.cancel(); } catch (e) {} } killSrc(); }
+    function stop() { gen++; cancelAll(); if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} } state = 'idle'; clearMark(); ui(); }
+    function reveal(p) {
+      var r = p.getBoundingClientRect();
+      if (r.top < 90 || r.bottom > innerHeight - 90) { var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; p.scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' }); }
+    }
+    function loadPara() {
+      while (pi < paras.length) {
+        chunks = split(ptext(paras[pi])); ci = 0;
+        if (chunks.length) { clearMark(); paras[pi].classList.add('tts-now'); reveal(paras[pi]); return true; }
+        pi++;
+      }
+      return false;
+    }
+    function getEngine() {
+      if (eng) return Promise.resolve(eng);
+      if (engP) return engP;
+      engP = new Promise(function (res, rej) {
+        try {
+          if (typeof __EspeakFactory !== 'function') throw new Error('няма модул');
+          var b = atob(document.getElementById('espd').textContent.replace(/\s+/g, '')), u8 = new Uint8Array(b.length);
+          for (var i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
+          __EspeakFactory({ getPreloadedPackage: function () { return u8.buffer; } }).then(function (m) {
+            var w = new m.eSpeakNGWorker(); w.set_voice('bg'); eng = { m: m, w: w }; res(eng);
+          }, rej);
+        } catch (e) { rej(e); }
+      });
+      return engP;
+    }
+    function speakRobot(text, g) {
+      getEngine().then(function (e) {
+        if (g !== gen) return;
+        var parts = [], total = 0, cb = e.m.addFunction(function (wav, n) { if (n > 0) { parts.push(new Int16Array(e.m.HEAP16.buffer, wav, n).slice()); total += n; } return 0; }, 'iiii');
+        e.w.set_rate(Math.round(165 * (parseFloat(sp.value) || 1)));
+        e.w.synth_(text, cb); e.m.removeFunction(cb);
+        if (!total) { next(g); return; }
+        var sr = e.w.get_samplerate() || 22050, buf = actx.createBuffer(1, total, sr), d = buf.getChannelData(0), o = 0;
+        parts.forEach(function (c) { for (var i = 0; i < c.length; i++) d[o + i] = c[i] / 32768; o += c.length; });
+        var s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination);
+        s.onended = function () { if (src === s) src = null; next(g); };
+        src = s; started = true; s.start(0);
+      }, function (er) { if (g !== gen) return; stop(); say('Робот гласът не успя да се зареди на това устройство (' + ((er && er.message) || 'грешка') + ').'); });
+    }
+    function next(g) {
+      if (g !== gen) return;
+      if (ci >= chunks.length) { pi++; if (!loadPara()) { stop(); say('Четенето приключи.'); return; } }
+      voice = cands[vi] || ROBOT;
+      if (voice.robot) { speakRobot(chunks[ci++], g); return; }
+      var u = new SpeechSynthesisUtterance(chunks[ci++]);
+      u.lang = voice.lang; u.voice = voice;
+      u.rate = parseFloat(sp.value) || 1;
+      u.onstart = function () { started = true; };
+      u.onend = function () { started = true; next(g); };
+      u.onerror = function (ev) {
+        if (g !== gen) return; if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+        var bad = voice.name;
+        if (!voice.localService) cands = cands.slice(0, vi + 1).concat(cands.slice(vi + 1).filter(function (v) { return v.localService || v.robot; }));
+        vi++; ci--;
+        say('Гласът „' + bad + '“ не работи (' + ((ev && ev.error) || 'грешка') + '). ' + (cands[vi].robot ? 'Преминавам на вградения робот глас (eSpeak): разбираем, но изкуствен.' : 'Опитвам „' + cands[vi].name + '“.'));
+        next(g);
+      };
+      ss.speak(u);
+    }
+    function start() {
+      paras = Array.prototype.slice.call(fl.querySelectorAll('.flowtext p'));
+      var i = 0; for (; i < paras.length; i++) { if (paras[i].getBoundingClientRect().bottom > 100) break; }
+      pi = Math.min(i, paras.length - 1);
+      pickVoice();
+      if (AC && !actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+      if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+      if (cands[0].robot) {
+        if (!actx) { say('Браузърът не поддържа нито системно озвучаване, нито звук от страницата.'); return; }
+        say('На това устройство няма български глас; чете се с вграден робот глас (eSpeak) — разбираем, но изкуствен.');
+      }
+      cancelAll(); gen++;
+      if (!loadPara()) return;
+      state = 'playing'; ui(); started = false;
+      var g0 = gen;
+      setTimeout(function () { if (g0 === gen && state === 'playing' && !started) say('Още не се чува нищо (глас: ' + (voice && voice.name) + '; гласове на устройството: ' + nv + '). Проверете звука или опитайте друг браузър.'); }, 6000);
+      next(gen);
+    }
+    bt.addEventListener('click', function () {
+      if (state === 'idle') start();
+      else if (state === 'playing') { if (voice && voice.robot) { if (actx) { try { actx.suspend(); } catch (e) {} } } else { try { ss.pause(); } catch (e) {} } state = 'paused'; ui(); }
+      else { if (voice && voice.robot) { if (actx) { try { actx.resume(); } catch (e) {} } } else { try { ss.resume(); } catch (e) {} } state = 'playing'; ui(); }
+    });
+    bs.addEventListener('click', stop);
+    sp.addEventListener('change', function () {
+      try { localStorage.setItem('skyl_rate', sp.value); } catch (e) {}
+      if (state !== 'idle') { var keep = ci > 0 ? ci - 1 : 0, g = ++gen; cancelAll(); if (actx && actx.state === 'suspended') { try { actx.resume(); } catch (e) {} } ci = keep; state = 'playing'; ui(); next(g); }
+    });
+    new MutationObserver(function () { if (fl.hidden && state !== 'idle') stop(); }).observe(fl, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('pagehide', function () { cancelAll(); });
+    ui();
+  })();
+</script>
+<script>
+{{ESPEAK_JS}}
+</script>
+<script type="text/plain" id="espd">{{ESPEAK_B64}}</script>
