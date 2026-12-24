@@ -339,7 +339,45 @@ pages_html = "\n".join(("\n"+FROZEN[str(p["n"])]) if str(p["n"]) in FROZEN else 
 TEMPLATE = open(f"{S}/template.html", encoding="utf-8").read()
 INTRO=open(f"{S}/intro.html",encoding="utf-8").read()
 ESPJS=open(S+"/esp/espeak_inline.js",encoding="utf-8").read(); ESPB=open(S+"/esp/espeak_data.b64",encoding="utf-8").read().strip()
-out = TEMPLATE.replace("{{CHIPS}}", chips).replace("{{PAGES}}", pages_html).replace("{{INTRO}}", INTRO).replace("{{FLOW}}", render_flow())
+
+def render_cont():
+    import glob, json, re as _r, html as _h
+    ws=lambda s:_r.sub(r'\s+',' ',s).strip()
+    units=[]  # [bg, gr]
+    for f in sorted(glob.glob('/home/claude/cont/bg_*.md')):
+        nn=f[-5:-3]
+        al=json.load(open(f'/home/claude/cont/al_{nn}.json',encoding='utf-8'))
+        p=_r.split(r'\[PDF (\d+)\]',open(f,encoding='utf-8').read())
+        for i in range(1,len(p),2):
+            bgs=[ws(x) for x in _r.split(r'\n\s*\n',p[i+1]) if x.strip()]
+            grs=[ws(x) for x in al[p[i]]]
+            assert len(bgs)==len(grs),(nn,p[i])
+            for k,(bg,gr) in enumerate(zip(bgs,grs)):
+                if k==0 and units and units[-1][0].endswith('…') and bg.startswith('…'):
+                    pb,pg=units[-1]
+                    nb=pb[:-1].rstrip()+' '+bg[1:].lstrip()
+                    ng=(pg[:-1]+gr) if pg.endswith('-') else (pg+' '+gr)
+                    units[-1]=[nb,ng]
+                else:
+                    units.append([bg,gr])
+    units[0][0]=_r.sub(r'^…\s*','',units[0][0])
+    for u in units: u[0]=_r.sub(r' ([,.;:])',r'\1',u[0])
+    for u in units: u[1]=_r.sub(r'(?<=\w)- (?=\w)','',u[1])
+    assert not any('…' in _r.sub(r'⟨…⟩','',u[0]) for u in units), [u[0][:60] for u in units if '…' in _r.sub(r'⟨…⟩','',u[0])]
+    def one(u):
+        bg=_h.escape(u[0],quote=False).replace('(?)','<span class="q">(?)</span>')
+        gr=_h.escape(u[1],quote=False)
+        return '<div class="cpar"><p class="cgr" lang="grc">'+gr+'</p><p class="cbg">'+bg+'</p></div>'
+    body='\n'.join(one(u) for u in units)
+    head=('<div class="flow" id="cont" hidden>\n<h3 class="eh">Продължение на Хронографията на Йоан Скилица (1057–1079)</h3>\n'
+      '<p class="flowdec">Този текст не е в Мадридския ръкопис: ръкописът свършва в 1057 г., а Продължението (от Исаак Комнин до възцаряването на Никифор Вотаниат) е запазено в други ръкописи. '
+      'Гръцкият текст е по изданието на Е. Цолакис (Солун, 1968), както е препечатан в книгата на E. McGeer и J. Nesbitt, „Byzantium in the Time of Troubles“ (Brill, 2020). '
+      'Българският превод е суров, направен от този гръцки текст; не е изглаждан. Минал е една независима проверка срещу гръцкия, а несигурните места са сверени с английския превод в същата книга само като контрола. '
+      '⟨…⟩ са допълнения или пропуски, отбелязани от издателя; (?) е несигурен превод. Абзаците следват превода, не изданието.</p>\n'
+      '<p class="contbar"><button class="mbtn" id="cgrbtn" type="button" aria-pressed="true">Гръцки текст</button></p>\n<div class="conttext">\n')
+    return head+body+'\n</div>\n</div>'
+
+out = TEMPLATE.replace("{{CHIPS}}", chips).replace("{{PAGES}}", pages_html).replace("{{INTRO}}", INTRO).replace("{{FLOW}}", render_flow()).replace("{{CONT}}", render_cont())
 assert "</script" not in ESPJS
 out = out.replace("{{ESPEAK_JS}}", ESPJS).replace("{{ESPEAK_B64}}", ESPB)
 open(f"{S}/site/skylitzes.html", "w", encoding="utf-8").write(out)

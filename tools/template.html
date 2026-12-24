@@ -135,6 +135,15 @@ footer { font-family: var(--f-ui); font-size: 13px; color: var(--muted); max-wid
 .flow .fh { font-size: 21px; line-height: 1.3; margin: 0 0 6px; font-weight: 600; }
 .flowkey { font-family: var(--f-ui); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 18px; padding: 10px 12px; background: var(--tint); border-radius: 6px; }
 .flowtext { max-width: 68ch; }
+.conttext { max-width: none; }
+.conttext p { margin: 0; font-size: 17px; line-height: 1.75; overflow-wrap: anywhere; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+.conttext .q { color: var(--muted); font-size: .8em; }
+.cpar { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 0 0 1.1em; align-items: start; }
+.cpar .cgr { font-size: 16px; color: var(--muted); }
+.contbar { margin: 0 0 14px; }
+#cont.nogr .cpar { display: block; max-width: 68ch; }
+#cont.nogr .cgr { display: none; }
+@media (max-width: 860px) { .cpar { display: block; } .cpar .cgr { margin-bottom: .45em; padding-left: 10px; border-left: 2px solid var(--rule); } }
 .flowtext p { font-size: 17px; line-height: 1.75; margin: 0 0 14px; overflow-wrap: anywhere; text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 7 3 3; }
 .flowtext p.cap { font-family: var(--f-ui); font-size: 14.5px; line-height: 1.55; text-align: left; hyphens: manual; -webkit-hyphens: manual; color: var(--ink); background: var(--tint); border-left: 3px solid var(--rubric); border-radius: 0 4px 4px 0; padding: 8px 12px 9px; margin: 4px 0 16px; clear: right; }
 .flowtext p.cap.marg { border-left-color: var(--muted); }
@@ -231,7 +240,7 @@ dialog.lb::backdrop { background: rgba(10, 12, 18, .72); }
   <header class="intro">
     <p class="eyebrow">Biblioteca Nacional de España · Vitr/26/2 · XII в.</p>
     <h1>Мадридският ръкопис на Йоан Скилица през погледа на Claude (Anthropic)</h1>
-    <p class="lede">Снимки, препис и български превод, страница по страница. Страници 27–492 (текстът на ръкописа свършва на стр. 478; след нея има празни листове). Всяка страница има три раздела: оригинал, превод и бележки.</p>
+    <p class="lede">Снимки, препис и български превод, страница по страница. Страници 27–492 (текстът на ръкописа свършва на стр. 478; след нея има празни листове). Всяка страница има три раздела: оригинал, превод и бележки. Отделно, в раздел „Продължение (1057–1079)“, е даден суров превод на Продължението на Скилица, което не е в този ръкопис.</p>
     <div class="how">
       <div><h3>Оригинал</h3><p>Снимката на страницата и препис на гръцкия текст, абзац по абзац. Нечетливите думи са […]; за всеки абзац е отбелязана степен на сигурност.</p></div>
       <div><h3>Превод</h3><p>Превод на всеки прочетен абзац. Пропуските са […]. Преводът е работен и не е сверен с критичното издание.</p></div>
@@ -247,8 +256,10 @@ dialog.lb::backdrop { background: rgba(10, 12, 18, .72); }
   <div class="modebar" role="group" aria-label="Начин на четене">
     <button class="mbtn" id="mpages" type="button" aria-pressed="true">Страница по страница</button>
     <button class="mbtn" id="mflow" type="button" aria-pressed="false">Свързан текст</button>
+    <button class="mbtn" id="mcont" type="button" aria-pressed="false">Продължение (1057–1079)</button>
   </div>
 {{FLOW}}
+{{CONT}}
   <div class="viewer" id="viewer">
     <div class="vbar">
       <button class="vbtn" id="vprev" type="button" aria-label="Предишна страница"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Назад</span></button>
@@ -334,20 +345,31 @@ dialog.lb::backdrop { background: rgba(10, 12, 18, .72); }
   (function () {
     var viewer = document.getElementById('viewer'), flow = document.getElementById('flow');
     var bp = document.getElementById('mpages'), bf = document.getElementById('mflow');
+    var cont = document.getElementById('cont'), bc = document.getElementById('mcont');
     function mode(m, keepHash) {
-      var f = m === 'flow';
-      viewer.hidden = f; flow.hidden = !f;
-      bp.setAttribute('aria-pressed', f ? 'false' : 'true'); bf.setAttribute('aria-pressed', f ? 'true' : 'false');
+      var f = m === 'flow', c = m === 'cont';
+      viewer.hidden = f || c; flow.hidden = !f; cont.hidden = !c;
+      bp.setAttribute('aria-pressed', (f || c) ? 'false' : 'true'); bf.setAttribute('aria-pressed', f ? 'true' : 'false');
+      bc.setAttribute('aria-pressed', c ? 'true' : 'false');
       if (f && !keepHash) { try { history.replaceState(null, '', '#flow'); } catch (e) {} }
+      if (c && !keepHash) { try { history.replaceState(null, '', '#cont'); } catch (e) {} }
       try { localStorage.setItem('skyl_mode', m); } catch (e) {}
     }
     bp.addEventListener('click', function () { mode('pages'); });
     bf.addEventListener('click', function () { mode('flow'); });
+    bc.addEventListener('click', function () { mode('cont'); });
+    (function () {
+      var gb = document.getElementById('cgrbtn');
+      function setgr(on) { cont.classList.toggle('nogr', !on); gb.setAttribute('aria-pressed', on ? 'true' : 'false'); try { localStorage.setItem('skyl_cgr', on ? '1' : '0'); } catch (e) {} }
+      gb.addEventListener('click', function () { setgr(cont.classList.contains('nogr')); });
+      try { if (localStorage.getItem('skyl_cgr') === '0') setgr(false); } catch (e) {}
+    })();
     var hm = location.hash;
     if (hm === '#flow') mode('flow', true);
+    else if (hm === '#cont') mode('cont', true);
     else if (/^#(fb|fl|spravka|a-|n-)/.test(hm)) mode('flow', true);
     else if (/^#p\d{3}$/.test(hm)) mode('pages', true);
-    else { try { if (localStorage.getItem('skyl_mode') === 'flow') mode('flow', true); } catch (e) {} }
+    else { try { var sm = localStorage.getItem('skyl_mode'); if (sm === 'flow' || sm === 'cont') mode(sm, true); } catch (e) {} }
     document.querySelectorAll('a.tolf').forEach(function (a) {
       a.addEventListener('click', function (ev) {
         ev.preventDefault();

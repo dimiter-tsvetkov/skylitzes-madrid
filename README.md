@@ -16,6 +16,7 @@
 |---|---|
 | `pages/` | По страници (по 50 в файл): гръцкият текст, прочетен от снимката, българският превод и бележка към всеки откъс, степен на сигурност (сигурно / вероятно / несигурно), описание на миниатюрите, бележки за четимостта |
 | `connected_text/` | „Свързан текст“ – плавен превод на блокове по 5–10 страници (`flow_*.json`) и редакторските бележки към него (`flow_notes2_*.json`) |
+| `continuation/` | Продължението на Скилица (1057–1079), което не е в Мадридския ръкопис: суров български превод и гръцкият текст срещу него (вж. `continuation/README.md`) |
 | `data_py/`, `notes_raw/` | Изходните данни (Python/Markdown), от които се строи страницата |
 | `images/` | Умалени снимки на листовете (`pNNN.jpg`, N = номер на страницата; ширина 700–1400 px; всички страници 1–492) |
 | `docs/` | `GLOSSARY.md` – унифицирани имена и термини и взетите решения; указания за първо и второ четене и за свързания текст |
@@ -32,7 +33,8 @@
 ## Покритие
 
 - Преводът е пълен за всички страници с текст; ръкописът свършва на стр. 478 (л. 234 гръб) с думите „…κατήντησεν εἰς τοῦτο“ (без колофон; по-късно „Finis.“). Стр. 479–492 са празни хартиени листове.
-- Не е включено: суровият български превод на Продължението, разширеното резюме.
+- Продължението (1057–1079) е добавено отделно в `continuation/` като суров превод с гръцкия текст срещу него.
+- Не е включено: разширеното резюме.
 - Умалени снимки на страниците са в `images/` (вж. „Източник на снимките“).
 
 ## Източник на снимките
@@ -47,7 +49,7 @@
 
 ## Лицензи
 
-- Текстове, преводи, бележки (`pages/`, `connected_text/`, `docs/`, `data_py/`, `notes_raw/`): **CC BY 4.0** (`LICENSE-TEXT`).
+- Текстове, преводи, бележки (`pages/`, `connected_text/`, `docs/`, `data_py/`, `notes_raw/`, преводът в `continuation/`): **CC BY 4.0** (`LICENSE-TEXT`). Гръцкият текст на Продължението в `continuation/` е по изданието на Е. Цолакис (1968) и не е обхванат от този лиценз.
 - Скриптове (`tools/`): **MIT** (`LICENSE-CODE`).
 - Снимки (`images/`): © Biblioteca Nacional de España, CC BY 4.0 (вж. по-горе).
 
@@ -61,4 +63,4 @@
 
 # Summary (English)
 
-Greek transcription (only what is visible in the manuscript photographs; `[…]` = illegible, `(?)` = uncertain), Bulgarian translation and editorial notes for the Madrid Skylitzes (BNE Vitr/26/2), pp. 27–478 (the text ends on p. 478; pp. 479–492 are blank). Each page was read twice independently; the English translation by J. Wortley (2010) was used only as a control and is not included. Texts: CC BY 4.0; code: MIT. Reduced-size page images in `images/` come from the BNE's Biblioteca Digital Hispánica (CC BY 4.0, credit: "Imágenes procedentes de los fondos de la Biblioteca Nacional de España").
+Greek transcription (only what is visible in the manuscript photographs; `[…]` = illegible, `(?)` = uncertain), Bulgarian translation and editorial notes for the Madrid Skylitzes (BNE Vitr/26/2), pp. 27–478 (the text ends on p. 478; pp. 479–492 are blank). Each page was read twice independently; the English translation by J. Wortley (2010) was used only as a control and is not included. `continuation/` adds a raw Bulgarian translation of Scylitzes Continuatus (1057–1079), which is not in the Madrid manuscript, with the Greek text (ed. Tsolakis 1968, as reprinted in McGeer–Nesbitt 2020) set against it; the Greek text is not covered by the CC licence. Texts: CC BY 4.0; code: MIT. Reduced-size page images in `images/` come from the BNE's Biblioteca Digital Hispánica (CC BY 4.0, credit: "Imágenes procedentes de los fondos de la Biblioteca Nacional de España").
