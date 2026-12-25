@@ -1,6 +1,6 @@
 # Мадридският ръкопис на Йоан Скилица – препис, превод и бележки
 
-Български превод, гръцки препис и редакторски бележки за **Мадридския ръкопис на Йоан Скилица** (Biblioteca Nacional de España, Vitr/26/2) – стр. 27–478 (л. 1 – л. 234 гръб на листовете с текст), плюс празните листове до стр. 492.
+Български превод, гръцки препис и редакторски бележки за **Мадридския ръкопис на Йоан Скилица** (Biblioteca Nacional de España, Vitr/26/2) – стр. 27–478 (л. 9 лице – л. 234 гръб), плюс празните листове до стр. 492. „Стр. N“ навсякъде е условният номер на изображението в дигиталното копие на BNE (1–492).
 
 Живата страница: https://claude.ai/artifact/3sYNPzBg1KcTjfbNcM6SeL
 
@@ -14,25 +14,34 @@
 
 | Папка | Съдържание |
 |---|---|
-| `pages/` | По страници (по 50 в файл): гръцкият текст, прочетен от снимката, българският превод и бележка към всеки откъс, степен на сигурност (сигурно / вероятно / несигурно), описание на миниатюрите, бележки за четимостта |
-| `connected_text/` | „Свързан текст“ – плавен превод на блокове по 5–10 страници (`flow_*.json`) и редакторските бележки към него (`flow_notes2_*.json`) |
+| `pages/` | По страници (по 50 във файл), както са публикувани в живата страница: гръцкият текст, прочетен от снимката, българският превод и бележките към откъсите, степен на сигурност (сигурно / вероятно / несигурно), описание на миниатюрите, бележки за четимостта и за сверката. В превода `<l>…</l>` означава вероятно, а `<u>…</u>` – несигурно четене |
+| `connected_text/` | „Свързан текст“ – плавен превод на блокове по 5 или 10 страници (`flow_*.json`) и редакторските бележки към него (`flow_notes2_*.json`) |
 | `continuation/` | Продължението на Скилица (1057–1079), което не е в Мадридския ръкопис: суров български превод и гръцкият текст срещу него (вж. `continuation/README.md`) |
-| `data_py/`, `notes_raw/` | Изходните данни (Python/Markdown), от които се строи страницата |
+| `data_py/`, `notes_raw/` | Данните по страници (Python) и суровите работни преписи с бележките от второто четене. За стр. 37–116 публикуваният текст е в `data_py/frozen_pages.json`; вж. `data_py/README.md` |
+| `patches/` | Списъците със замени от второто четене за стр. 277–478 (`patch_N.json`); вж. `patches/README.md` |
 | `images/` | Умалени снимки на листовете (`pNNN.jpg`, N = номер на страницата; ширина 700–1400 px; всички страници 1–492) |
 | `docs/` | `GLOSSARY.md` – унифицирани имена и термини и взетите решения; указания за първо и второ четене и за свързания текст |
 | `tools/` | Скриптове за одит, прилагане на корекции, проверка на свързания текст и сглобяване на страницата (`build_page.py`) |
 
 ## Метод (накратко)
 
-1. **Първо четене** – независимо четене на гръцкия текст от снимката на страницата (ивици и увеличения), превод и бележки.
-2. **Второ четене** – втори, независим прочит на всяка страница; разликите се прилагат като корекции (`apply_patch.py`), с одит (`audit_new.py`).
-3. **Правила за гръцкия текст:** записва се само видимото на снимката; нечетимото е `[…]`, несигурното – `(?)`; разгънатите съкращения са в скоби; особеностите на ръкописа са запазени и отбелязани. Нищо не се допълва по памет, издание или чужд превод.
+Редът на работа се установи постепенно и не е еднакъв за целия ръкопис.
+
+1. **Първо четене** – четене на гръцкия текст от снимката на страницата (ивици и увеличения), превод и бележки.
+2. **Проверка:**
+   - стр. 277–478 – второ четене от отделен екземпляр на модела; поправките са записани като списъци от точни замени (`patches/`), прилагат се с `apply_patch.py` и минават одит (`audit_new.py`);
+   - стр. 167–276 – второ четене от снимката, поправките са нанасяни направо във файловете;
+   - стр. 27–166 – сверка с английския превод на Wortley и препрочитане на разминаващите се места. Първото четене на стр. 37–96 и 106 се оказа недостоверно и е заменено изцяло с ново.
+3. **Правила за гръцкия текст:** записва се само видимото на снимката; нечетимото е `[…]`, несигурното – `(?)` (в ранните страници `[?]`); особеностите на ръкописа са запазени и отбелязани. Правилото е нищо да не се допълва по памет, от издание или от чужд превод; в ранните страници има места, допълнени в квадратни скоби. Разкритите съкращения стоят в кръгли скоби системно от стр. 336.
 4. **Контрола:** английският превод на John Wortley (2010) е ползван само като сверка след самостоятелното четене; разминаванията са отбелязани в бележките. Преводът на Wortley не е включен в хранилището.
-5. **Свързан текст:** плавен превод на блокове с бележка за всяко място, където се отклонява от превода по страници (с цитат на оригиналната формулировка и гръцкия).
+5. **Свързан текст:** плавен превод на блокове с бележки за местата, където се отклонява от превода по страници (с цитат на първоначалната формулировка и гръцкия).
+
+**Точността не е измервана:** преписът не е сверяван с критичното издание (Thurn 1973) и не е преглеждан от специалист. Степените на сигурност са самооценка на модела.
 
 ## Покритие
 
-- Преводът е пълен за всички страници с текст; ръкописът свършва на стр. 478 (л. 234 гръб) с думите „…κατήντησεν εἰς τοῦτο“ (без колофон; по-късно „Finis.“). Стр. 479–492 са празни хартиени листове.
+- Преведени са всички страници с текст. Текстът на ръкописа не е пълен: той прекъсва на стр. 478 (л. 234 гръб) с думите „…κατήντησεν εἰς τοῦτο“, насред царуването на Константин IX Мономах (без колофон; по-късно „Finis.“), така че краят на хрониката (до 1057 г.) липсва в него. Текст липсва и между стр. 126/127, 202/203, 262/263, 356/357 и 364/365. Стр. 479–492 са празни хартиени листове.
+- Стр. 1–26 (листове, добавени при подвързването, и шест листа от други гръцки ръкописи) не са част от хрониката; описани са в `pages/pages_001-050.md`, но не са показани в живата страница.
 - Продължението (1057–1079) е добавено отделно в `continuation/` като суров превод с гръцкия текст срещу него.
 - Не е включено: разширеното резюме.
 - Умалени снимки на страниците са в `images/` (вж. „Източник на снимките“).
@@ -49,7 +58,7 @@
 
 ## Лицензи
 
-- Текстове, преводи, бележки (`pages/`, `connected_text/`, `docs/`, `data_py/`, `notes_raw/`, преводът в `continuation/`): **CC BY 4.0** (`LICENSE-TEXT`). Гръцкият текст на Продължението в `continuation/` е по изданието на Е. Цолакис (1968) и не е обхванат от този лиценз.
+- Текстове, преводи, бележки (`pages/`, `connected_text/`, `docs/`, `data_py/`, `notes_raw/`, `patches/`, преводът в `continuation/`): **CC BY 4.0** (`LICENSE-TEXT`). Гръцкият текст на Продължението в `continuation/` е по изданието на Е. Цолакис (1968) и не е обхванат от този лиценз.
 - Скриптове (`tools/`): **MIT** (`LICENSE-CODE`).
 - Снимки (`images/`): © Biblioteca Nacional de España, CC BY 4.0 (вж. по-горе).
 
@@ -63,4 +72,4 @@
 
 # Summary (English)
 
-Greek transcription (only what is visible in the manuscript photographs; `[…]` = illegible, `(?)` = uncertain), Bulgarian translation and editorial notes for the Madrid Skylitzes (BNE Vitr/26/2), pp. 27–478 (the text ends on p. 478; pp. 479–492 are blank). Each page was read twice independently; the English translation by J. Wortley (2010) was used only as a control and is not included. `continuation/` adds a raw Bulgarian translation of Scylitzes Continuatus (1057–1079), which is not in the Madrid manuscript, with the Greek text (ed. Tsolakis 1968, as reprinted in McGeer–Nesbitt 2020) set against it; the Greek text is not covered by the CC licence. Texts: CC BY 4.0; code: MIT. Reduced-size page images in `images/` come from the BNE's Biblioteca Digital Hispánica (CC BY 4.0, credit: "Imágenes procedentes de los fondos de la Biblioteca Nacional de España").
+Greek transcription (only what is visible in the manuscript photographs; `[…]` = illegible, `(?)` = uncertain), Bulgarian translation and editorial notes for the Madrid Skylitzes (BNE Vitr/26/2), pp. 27–478 (image numbers of the BNE digital copy; ff. 9r–234v). The text of the manuscript breaks off on p. 478, in the reign of Constantine IX Monomachos, so the end of the chronicle (to 1057) is missing; pp. 479–492 are blank. Pages 277–478 were read a second time by a separate instance of the model (correction lists in `patches/`), pages 167–276 were read twice, and pages 27–166 were checked by collation with J. Wortley's English translation (2010), which was used only as a control and is not included. The accuracy has not been measured: the transcription has not been collated with the critical edition or reviewed by a specialist. `continuation/` adds a raw Bulgarian translation of Skylitzes Continuatus (1057–1079), which is not in the Madrid manuscript, with the Greek text (ed. Tsolakis 1968, as reprinted in McGeer–Nesbitt 2020) set against it; the Greek text is not covered by the CC licence. Texts: CC BY 4.0; code: MIT. Reduced-size page images in `images/` come from the BNE's Biblioteca Digital Hispánica (CC BY 4.0, credit: "Imágenes procedentes de los fondos de la Biblioteca Nacional de España").

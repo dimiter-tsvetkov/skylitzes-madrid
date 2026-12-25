@@ -1,4 +1,6 @@
-Texts, translations and notes in this repository (pages/, connected_text/, docs/, data_py/, notes_raw/) are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
-Copyright (c) 2026 Dimitar Petkov Tsvetkov, Petar Ivanov Kopanov (translation prepared with Claude, Anthropic).
+Texts, translations and notes in this repository (pages/, connected_text/, docs/, data_py/, notes_raw/, patches/, and the Bulgarian translation in continuation/) are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode
+Copyright (c) 2026 Dimiter Petkov Tsvetkov, Peter Ivanov Kopanov (translation prepared with Claude, Anthropic).
+
+The Greek text of Skylitzes Continuatus in continuation/ follows the edition of E. Th. Tsolakes (Thessalonike, 1968), as reprinted in E. McGeer and J. W. Nesbitt, Byzantium in the Time of Troubles (Brill, 2020). It is not covered by this licence; the rights in it belong to their respective holders.
 
 Images in images/: (c) Biblioteca Nacional de España, CC BY 4.0 - credit: Imágenes procedentes de los fondos de la Biblioteca Nacional de España.
